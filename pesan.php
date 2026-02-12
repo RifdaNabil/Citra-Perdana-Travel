@@ -9,24 +9,11 @@ $dataWisata = [
     ["Raja Ampat", 2500000]
 ];
 
-// Ambil data form
-$nama = $_POST['nama'] ?? "";
-$nik = $_POST['identitas'] ?? "";
-$pilihWisata = $_POST['wisata'] ?? $id;
-$jenisPaket = $_POST['jenis'] ?? "";
-$jumlahPeserta = $_POST['jumlah'] ?? 1;
-$tanggal = $_POST['tanggal'] ?? "";
-
-// Layanan tambahan 
-$dokumentasi = isset($_POST['dokumentasi']);
-$asuransi = isset($_POST['asuransi']);
-$antarjemput = isset($_POST['antarjemput']);
-
 // Harga jenis paket
 $hargaJenis = [
-    "Reguler"=>0, 
-    "Premium"=>1000000, 
-    "VIP"=>2000000
+    "Reguler" => 0, 
+    "Premium" => 1000000, 
+    "VIP" => 2000000
 ];
 
 // Biaya tambahan layanan
@@ -36,38 +23,70 @@ $biayaTambahan = [
     "antarjemput" => 400000
 ];
 
+// Ambil data form
+$nama = $_POST['nama'] ?? "";
+$nik = $_POST['identitas'] ?? "";
+$pilihWisata = $_POST['wisata'] ?? $id;
+$jenisPaket = $_POST['jenis'] ?? "";
+$jumlahPeserta = $_POST['jumlah'] ?? 1;
+$tanggal = $_POST['tanggal'] ?? "";
+
+// cek centang Layanan tambahan 
+$dokumentasi = isset($_POST['dokumentasi']);
+$asuransi = isset($_POST['asuransi']);
+$antarjemput = isset($_POST['antarjemput']);
+
 // Inisialisasi
 $errors = [];
+$hargaPaket = 0;
+$totalTambahan = 0;
 $diskon = 0;
 $hitungTotal = 0;
 
-//PROSES
+// PROSES
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Validasi 
-    if (!is_numeric($nik) || strlen($nik)!=16) $errors[] = "NIK harus 16 digit";
-    if (empty($jenisPaket)) $errors[] = "Jenis paket harus dipilih";
-    if (!is_numeric($jumlahPeserta) || $jumlahPeserta<1) $errors[] = "Jumlah peserta minimal 1";
-    if (empty($tanggal)) $errors[] = "Tanggal keberangkatan wajib diisi";
+
+    // Validasi
+    if (!is_numeric($nik) || strlen($nik) != 16) {
+        $errors[] = "NIK harus 16 digit";
+    }
+    if (empty($jenisPaket)) {
+        $errors[] = "Jenis paket harus dipilih";
+    }
+    if (!is_numeric($jumlahPeserta) || $jumlahPeserta < 1) {
+        $errors[] = "Jumlah peserta minimal 1";
+    }
+    if (empty($tanggal)) {
+        $errors[] = "Tanggal keberangkatan wajib diisi";
+    }
 
     if (!$errors) {
+
         // Ambil harga paket
-        $hargaPaket = 0;
         foreach ($dataWisata as $data) {
-            if ($data[0]==$pilihWisata) $hargaPaket = $data[1];
+            if ($data[0] == $pilihWisata) {
+                $hargaPaket = $data[1];
+            }
         }
 
         // Total tambahan
-        $totalTambahan = 0;
-        if ($dokumentasi) $totalTambahan += $biayaTambahan['dokumentasi'];
-        if ($asuransi) $totalTambahan += $biayaTambahan['asuransi'];
-        if ($antarjemput) $totalTambahan += $biayaTambahan['antarjemput'];
+        if ($dokumentasi) {
+            $totalTambahan += $biayaTambahan['dokumentasi'];
+        }
+        if ($asuransi) {
+            $totalTambahan += $biayaTambahan['asuransi'];
+        }
+        if ($antarjemput) {
+            $totalTambahan += $biayaTambahan['antarjemput'];
+        }
 
         // Hitung subtotal
         $subtotal = ($hargaPaket + $hargaJenis[$jenisPaket]) * $jumlahPeserta + $totalTambahan;
 
-        // Diskon nominal peserta >5
-        if ($jumlahPeserta > 5) 
+        // Diskon untuk peserta >5
+        if ($jumlahPeserta > 5) {
             $diskon = $subtotal * 0.1;
+        }
 
         // Total akhir
         $hitungTotal = $subtotal - $diskon;
@@ -75,26 +94,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Jika tombol pesan diklik
         if (isset($_POST['pesan'])) {
             echo "<script>
-            alert(
-                'Nama: $nama\\n' +
-                'NIK: $nik\\n' +
-                'Paket: $pilihWisata\\n' +
-                'Jenis: $jenisPaket\\n' +
-                'Jumlah Peserta: $jumlahPeserta\\n' +
-                'Tanggal: $tanggal\\n' +
-                'Dokumentasi: ".($dokumentasi?"Ya":"Tidak")."\\n' +
-                'Asuransi: ".($asuransi?"Ya":"Tidak")."\\n' +
-                'Antar Jemput: ".($antarjemput?"Ya":"Tidak")."\\n' +
-                'Diskon: Rp ".number_format($diskon)."\\n' +
-                'Total Bayar: Rp ".number_format($hitungTotal)."'
-            );
-            window.location.href='index.php';
+                alert(
+                    'Nama: $nama\\n' +
+                    'NIK: $nik\\n' +
+                    'Paket Wisata: $pilihWisata\\n' +
+                    'Jenis Paket: $jenisPaket\\n' +
+                    'Jumlah Peserta: $jumlahPeserta\\n' +
+                    'Tanggal: $tanggal\\n' +
+                    'Dokumentasi: " . ($dokumentasi ? "Ya" : "Tidak") . "\\n' +
+                    'Asuransi: " . ($asuransi ? "Ya" : "Tidak") . "\\n' +
+                    'Antar Jemput: " . ($antarjemput ? "Ya" : "Tidak") . "\\n' +
+                    'Diskon: Rp " . number_format($diskon) . "\\n' +
+                    'Total Bayar: Rp " . number_format($hitungTotal) . "'
+                );
+                window.location.href='index.php';
             </script>";
             exit;
         }
     }
 }
 ?>
+
 
 <!DOCTYPE html>
 <html lang="en">
@@ -105,84 +125,87 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-<nav class="navbar bg-body-secondary">
-<div class="container-fluid">
-    <a class="navbar-brand fw-bold" href="index.php">Citra Perdana Travel</a>
-</div>
-</nav>
 
-<section class="container mt-5">
-<div class="card">
-<div class="card-header text-center bg-body-secondary">
-    <h3>Form Pemesanan</h3>
-</div>
-<div class="card-body">
+    <!-- NAVBAR -->
+    <nav class="navbar bg-body-secondary">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="index.php">Citra Perdana Travel</a>
+        </div>
+    </nav>
 
-<?php if ($errors) { ?>
-<div class="alert alert-danger">
-    <ul>
-    <?php foreach ($errors as $err) echo "<li>$err</li>"; ?>
-    </ul>
-</div>
-<?php } ?>
-
-<form method="POST">
-    <div class="mb-3">
-        <label class="form-label">Nama Pemesan</label>
-        <input type="text" class="form-control" value="<?= $nama ?>" name="nama">
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Nomor Identitas</label>
-        <input type="text" class="form-control" value="<?= $nik ?>" name="identitas">
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Pilih Paket Wisata</label>
-        <select name="wisata" class="form-control">
-            <?php foreach ($dataWisata as $data) { ?>
-                <option value="<?= $data[0] ?>" <?= $data[0]==$pilihWisata?'selected':'' ?>><?= $data[0] ?></option>
+    <!-- FORM -->
+    <section class="container mt-5">
+        <div class="card">
+            <div class="card-header text-center bg-body-secondary">
+                <h3>Form Pemesanan</h3>
+            </div>
+        <div class="card-body">
+            <!-- PESAN ERROR -->
+            <?php if ($errors) { ?>
+                <div class="alert alert-danger">
+                    <ul>
+                    <?php foreach ($errors as $err) echo "<li>$err</li>"; ?>
+                    </ul>
+                </div>
             <?php } ?>
-        </select>
-    </div>
 
-    <div class="mb-3">
-        <label class="form-label">Jenis Paket</label><br>
-        <?php foreach ($hargaJenis as $key => $val) { ?>
-            <input type="radio" name="jenis" value="<?= $key ?>" <?= $jenisPaket==$key?'checked':'' ?>> <?= $key ?>
-        <?php } ?><br>
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Jumlah Peserta</label>
-        <input type="number" class="form-control" name="jumlah" value="<?= $jumlahPeserta ?>">
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Tanggal Keberangkatan</label>
-        <input type="date" class="form-control" name="tanggal" value="<?= $tanggal ?>">
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Tambahan Layanan</label><br>
-        <input type="checkbox" name="dokumentasi" <?= $dokumentasi ? 'checked' : '' ?>> Dokumentasi +Rp 500.000<br>
-        <input type="checkbox" name="asuransi" <?= $asuransi ? 'checked' : '' ?>> Asuransi +Rp 300.000<br>
-        <input type="checkbox" name="antarjemput" <?= $antarjemput ? 'checked' : '' ?>> Antar Jemput +Rp 400.000<br>
-    </div>
-
-    <button class="btn btn-primary mb-3" name="hitung">Hitung Total</button>
-
-    <div class="mb-3">
-        <label class="form-label">Total Harga</label>
-        <input type="text" class="form-control" value="<?= $hitungTotal ? 'Rp '.number_format($hitungTotal) : '' ?>" readonly>
-    </div>
-
-    <button class="btn btn-success" name="pesan">Pesan</button>
-</form>
-
-</div>
-</div>
-</section>
+            <form method="POST">
+                <!-- INPUTAN NAMA -->
+                <div class="mb-3">
+                    <label class="form-label">Nama Pemesan</label>
+                    <input type="text" class="form-control" value="<?= $nama ?>" name="nama">
+                </div>
+                <!-- INPUTAN NIK -->
+                <div class="mb-3">
+                    <label class="form-label">Nomor Identitas</label>
+                    <input type="text" class="form-control" value="<?= $nik ?>" name="identitas">
+                </div>
+                <!-- DROPDOWN PAKET -->
+                <div class="mb-3">
+                    <label class="form-label">Pilih Paket Wisata</label>
+                    <select name="wisata" class="form-control">
+                        <?php foreach ($dataWisata as $data) { ?>
+                            <option value="<?= $data[0] ?>" <?= $data[0]==$pilihWisata?'selected':'' ?>><?= $data[0] ?></option>
+                        <?php } ?>
+                    </select>
+                </div>
+                <!-- RADIO JENIS -->
+                <div class="mb-3">
+                    <label class="form-label">Jenis Paket</label><br>
+                        <?php foreach ($hargaJenis as $harga => $value) { ?>
+                    <input type="radio" name="jenis" value="<?= $harga ?>" <?= $jenisPaket==$harga?'checked':'' ?>> <?= $harga ?>
+                    <?php } ?>
+                </div>
+                <!-- INPUTAN JUMLAH -->
+                <div class="mb-3">
+                    <label class="form-label">Jumlah Peserta</label>
+                    <input type="number" class="form-control" name="jumlah" value="<?= $jumlahPeserta ?>">
+                </div>
+                <!-- TANGGAL -->
+                <div class="mb-3">
+                    <label class="form-label">Tanggal Keberangkatan</label>
+                    <input type="date" class="form-control" name="tanggal" value="<?= $tanggal ?>">
+                </div>
+                <!-- TAMBAHAN -->
+                <div class="mb-3">
+                    <label class="form-label">Tambahan Layanan</label><br>
+                    <input type="checkbox" name="dokumentasi" <?= $dokumentasi ? 'checked' : '' ?>> Dokumentasi +Rp 500.000<br>
+                    <input type="checkbox" name="asuransi" <?= $asuransi ? 'checked' : '' ?>> Asuransi +Rp 300.000<br>
+                    <input type="checkbox" name="antarjemput" <?= $antarjemput ? 'checked' : '' ?>> Antar Jemput +Rp 400.000<br>
+                </div>
+                <!-- TOMBOL HITUNG -->
+                <button class="btn btn-primary mb-3" name="hitung">Hitung Total</button>
+                <!-- TOTAL -->
+                <div class="mb-3">
+                    <label class="form-label">Total Harga</label>
+                    <input type="text" class="form-control" value="<?= $hitungTotal ? 'Rp '.number_format($hitungTotal) : '' ?>" readonly>
+                </div>
+                <!-- TOMBOL PESAN -->
+                <button class="btn btn-success" name="pesan">Pesan</button>
+            </form>
+        </div>
+        </div>
+    </section>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
